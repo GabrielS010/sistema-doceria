@@ -1,5 +1,5 @@
 export type PerfilUsuario = 'ADMIN' | 'OPERADOR';
-export type StatusPedido = 'PENDENTE' | 'CONFIRMADO' | 'ENTREGUE' | 'CANCELADO';
+export type StatusPedido = 'PENDENTE' | 'CONFIRMADO' | 'EM_PREPARO' | 'PRONTO' | 'SAIU_ENTREGA' | 'ENTREGUE' | 'CANCELADO';
 export type TipoEntrega = 'RETIRADA' | 'DELIVERY';
 
 export interface Usuario {
