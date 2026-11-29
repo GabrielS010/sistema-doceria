@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Search, ShoppingBag, Plus, Minus, Trash2 } from 'lucide-react';
+import { Search, ShoppingBag, Plus, Minus, Trash2, PackageSearch } from 'lucide-react';
 import { api } from '../../services/api';
+import { CheckoutPage } from './CheckoutPage';
 import type { Categoria, Doce, Tag } from '../../types';
 
 export interface ItemCarrinho {
@@ -17,6 +18,7 @@ export function VitrinePage() {
   const [tagId, setTagId] = useState('');
   const [carrinho, setCarrinho] = useState<ItemCarrinho[]>([]);
   const [aberto, setAberto] = useState(false);
+  const [telaCheckout, setTelaCheckout] = useState(false);
   const [carregando, setCarregando] = useState(true);
 
   useEffect(() => {
@@ -70,18 +72,34 @@ export function VitrinePage() {
   const totalItens = carrinho.reduce((acc, i) => acc + i.quantidade, 0);
   const subtotal = carrinho.reduce((acc, i) => acc + Number(i.doce.preco) * i.quantidade, 0);
 
+  if (telaCheckout) {
+    return (
+      <CheckoutPage
+        carrinho={carrinho}
+        onVoltar={() => setTelaCheckout(false)}
+        onLimparCarrinho={() => setCarrinho([])}
+      />
+    );
+  }
+
   return (
     <div>
       <header style={{ background: '#be185d', color: 'white', padding: '16px 0' }}>
-        <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 16px' }}>
+        <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 16px', gap: '8px', flexWrap: 'wrap' }}>
           <div>
             <h1 style={{ fontSize: '22px' }}>Doce Encanto Confeitaria</h1>
             <p style={{ fontSize: '13px', opacity: 0.9 }}>Cardápio e Encomendas</p>
           </div>
-          <button className="btn" style={{ background: 'white', color: '#be185d' }} onClick={() => setAberto(!aberto)}>
-            <ShoppingBag size={18} />
-            Sacola ({totalItens})
-          </button>
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <button className="btn" style={{ background: 'rgba(255,255,255,0.18)', color: 'white' }} onClick={() => setTelaCheckout(true)}>
+              <PackageSearch size={18} />
+              Rastrear Pedido
+            </button>
+            <button className="btn" style={{ background: 'white', color: '#be185d' }} onClick={() => setAberto(!aberto)}>
+              <ShoppingBag size={18} />
+              Sacola ({totalItens})
+            </button>
+          </div>
         </div>
       </header>
 
@@ -192,8 +210,16 @@ export function VitrinePage() {
               <span>Subtotal:</span>
               <strong>R$ {subtotal.toFixed(2).replace('.', ',')}</strong>
             </div>
-            <button className="btn" style={{ width: '100%', justifyContent: 'center' }} disabled={carrinho.length === 0}>
-              Finalizar Encomenda (Passo 2)
+            <button
+              className="btn"
+              style={{ width: '100%', justifyContent: 'center' }}
+              disabled={carrinho.length === 0}
+              onClick={() => {
+                setAberto(false);
+                setTelaCheckout(true);
+              }}
+            >
+              Finalizar Encomenda
             </button>
           </div>
         </div>
