@@ -1,25 +1,24 @@
 import { useEffect, useState } from 'react';
-import { Search, ShoppingBag, Plus, Minus, Trash2, PackageSearch } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Search, ShoppingBag, Plus, Minus, Trash2, PackageSearch, ChevronLeft, ChevronRight } from 'lucide-react';
 import { api } from '../../services/api';
-import { CheckoutPage } from './CheckoutPage';
+import { useCarrinho } from '../../hooks/useCarrinho';
 import type { Categoria, Doce, Tag } from '../../types';
 
-export interface ItemCarrinho {
-  doce: Doce;
-  quantidade: number;
-}
-
 export function VitrinePage() {
+  const navigate = useNavigate();
+  const { carrinho, adicionarAoCarrinho, alterarQtd, totalItens, subtotal } = useCarrinho();
+
   const [doces, setDoces] = useState<Doce[]>([]);
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [tags, setTags] = useState<Tag[]>([]);
   const [busca, setBusca] = useState('');
   const [categoriaId, setCategoriaId] = useState('');
   const [tagId, setTagId] = useState('');
-  const [carrinho, setCarrinho] = useState<ItemCarrinho[]>([]);
   const [aberto, setAberto] = useState(false);
-  const [telaCheckout, setTelaCheckout] = useState(false);
   const [carregando, setCarregando] = useState(true);
+  const [paginaAtual, setPaginaAtual] = useState(1);
+  const itensPorPagina = 6;
 
   useEffect(() => {
     Promise.all([api.get('/categorias'), api.get('/tags')]).then(([resCat, resTag]) => {
@@ -30,6 +29,7 @@ export function VitrinePage() {
 
   useEffect(() => {
     setCarregando(true);
+    setPaginaAtual(1);
     api
       .get('/doces', {
         params: {
@@ -42,45 +42,11 @@ export function VitrinePage() {
       .finally(() => setCarregando(false));
   }, [busca, categoriaId, tagId]);
 
-  function adicionarAoCarrinho(doce: Doce) {
-    setCarrinho((prev) => {
-      const existente = prev.find((item) => item.doce.id === doce.id);
-      if (existente) {
-        if (existente.quantidade >= doce.estoque) return prev;
-        return prev.map((item) =>
-          item.doce.id === doce.id ? { ...item, quantidade: item.quantidade + 1 } : item,
-        );
-      }
-      return [...prev, { doce, quantidade: 1 }];
-    });
-    setAberto(true);
-  }
-
-  function alterarQtd(doceId: string, delta: number) {
-    setCarrinho((prev) =>
-      prev
-        .map((item) => {
-          if (item.doce.id !== doceId) return item;
-          const novaQtd = item.quantidade + delta;
-          if (novaQtd > item.doce.estoque) return item;
-          return { ...item, quantidade: novaQtd };
-        })
-        .filter((item) => item.quantidade > 0),
-    );
-  }
-
-  const totalItens = carrinho.reduce((acc, i) => acc + i.quantidade, 0);
-  const subtotal = carrinho.reduce((acc, i) => acc + Number(i.doce.preco) * i.quantidade, 0);
-
-  if (telaCheckout) {
-    return (
-      <CheckoutPage
-        carrinho={carrinho}
-        onVoltar={() => setTelaCheckout(false)}
-        onLimparCarrinho={() => setCarrinho([])}
-      />
-    );
-  }
+  const totalPaginas = Math.ceil(doces.length / itensPorPagina) || 1;
+  const docesPaginados = doces.slice(
+    (paginaAtual - 1) * itensPorPagina,
+    paginaAtual * itensPorPagina,
+  );
 
   return (
     <div>
@@ -91,7 +57,7 @@ export function VitrinePage() {
             <p style={{ fontSize: '13px', opacity: 0.9 }}>Cardápio e Encomendas</p>
           </div>
           <div style={{ display: 'flex', gap: '8px' }}>
-            <button className="btn" style={{ background: 'rgba(255,255,255,0.18)', color: 'white' }} onClick={() => setTelaCheckout(true)}>
+            <button className="btn" style={{ background: 'rgba(255,255,255,0.18)', color: 'white' }} onClick={() => navigate('/checkout')}>
               <PackageSearch size={18} />
               Rastrear Pedido
             </button>
@@ -136,39 +102,68 @@ export function VitrinePage() {
         ) : doces.length === 0 ? (
           <p>Nenhum doce encontrado.</p>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '20px' }}>
-            {doces.map((doce) => (
-              <div key={doce.id} style={{ background: 'white', borderRadius: '12px', overflow: 'hidden', border: '1px solid #fce7f3', display: 'flex', flexDirection: 'column' }}>
-                <img
-                  src={doce.imagemUrl || 'https://images.unsplash.com/photo-1551024601-bec78aea704b?w=800'}
-                  alt={doce.nome}
-                  style={{ width: '100%', height: '190px', objectFit: 'cover' }}
-                />
-                <div style={{ padding: '16px', flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                    {doce.tags?.map((t) => (
-                      <span key={t.id} style={{ background: t.cor, color: 'white', fontSize: '11px', padding: '2px 8px', borderRadius: '99px', fontWeight: 600 }}>
-                        {t.nome}
-                      </span>
-                    ))}
-                  </div>
-                  <h3 style={{ fontSize: '18px' }}>{doce.nome}</h3>
-                  <p style={{ fontSize: '13px', color: '#6b7280', flex: 1 }}>{doce.descricao}</p>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px' }}>
-                    <div>
-                      <strong style={{ fontSize: '18px', color: '#be185d' }}>
-                        R$ {Number(doce.preco).toFixed(2).replace('.', ',')}
-                      </strong>
-                      <p style={{ fontSize: '11px', color: '#6b7280' }}>Estoque: {doce.estoque} un.</p>
+          <>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '20px' }}>
+              {docesPaginados.map((doce) => (
+                <div key={doce.id} style={{ background: 'white', borderRadius: '12px', overflow: 'hidden', border: '1px solid #fce7f3', display: 'flex', flexDirection: 'column' }}>
+                  <img
+                    src={doce.imagemUrl || 'https://images.unsplash.com/photo-1551024601-bec78aea704b?w=800'}
+                    alt={doce.nome}
+                    style={{ width: '100%', height: '190px', objectFit: 'cover' }}
+                  />
+                  <div style={{ padding: '16px', flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                      {doce.tags?.map((t) => (
+                        <span key={t.id} style={{ background: t.cor, color: 'white', fontSize: '11px', padding: '2px 8px', borderRadius: '99px', fontWeight: 600 }}>
+                          {t.nome}
+                        </span>
+                      ))}
                     </div>
-                    <button className="btn" disabled={doce.estoque === 0} onClick={() => adicionarAoCarrinho(doce)}>
-                      {doce.estoque === 0 ? 'Esgotado' : 'Adicionar'}
-                    </button>
+                    <h3 style={{ fontSize: '18px' }}>{doce.nome}</h3>
+                    <p style={{ fontSize: '13px', color: '#6b7280', flex: 1 }}>{doce.descricao}</p>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px' }}>
+                      <div>
+                        <strong style={{ fontSize: '18px', color: '#be185d' }}>
+                          R$ {Number(doce.preco).toFixed(2).replace('.', ',')}
+                        </strong>
+                        <p style={{ fontSize: '11px', color: '#6b7280' }}>Estoque: {doce.estoque} un.</p>
+                      </div>
+                      <button
+                        className="btn"
+                        disabled={doce.estoque === 0}
+                        onClick={() => {
+                          adicionarAoCarrinho(doce);
+                          setAberto(true);
+                        }}
+                      >
+                        {doce.estoque === 0 ? 'Esgotado' : 'Adicionar'}
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '12px', marginTop: '28px' }}>
+              <button
+                className="btn btn-outline"
+                disabled={paginaAtual === 1}
+                onClick={() => setPaginaAtual((p) => Math.max(1, p - 1))}
+              >
+                <ChevronLeft size={16} /> Anterior
+              </button>
+              <span style={{ fontSize: '14px', fontWeight: 600 }}>
+                Página {paginaAtual} de {totalPaginas}
+              </span>
+              <button
+                className="btn btn-outline"
+                disabled={paginaAtual === totalPaginas}
+                onClick={() => setPaginaAtual((p) => Math.min(totalPaginas, p + 1))}
+              >
+                Próxima <ChevronRight size={16} />
+              </button>
+            </div>
+          </>
         )}
       </main>
 
@@ -216,7 +211,7 @@ export function VitrinePage() {
               disabled={carrinho.length === 0}
               onClick={() => {
                 setAberto(false);
-                setTelaCheckout(true);
+                navigate('/checkout');
               }}
             >
               Finalizar Encomenda

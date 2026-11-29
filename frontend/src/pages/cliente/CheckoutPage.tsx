@@ -1,16 +1,14 @@
 import { useState } from 'react';
-import { ArrowLeft, CheckCircle, Search, Truck, Store } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowLeft, CheckCircle, Search, Truck, Store, ShieldCheck } from 'lucide-react';
 import { api } from '../../services/api';
-import type { ItemCarrinho } from './VitrinePage';
+import { useCarrinho } from '../../hooks/useCarrinho';
 import type { Pedido, TipoEntrega } from '../../types';
 
-interface CheckoutProps {
-  carrinho: ItemCarrinho[];
-  onVoltar: () => void;
-  onLimparCarrinho: () => void;
-}
+export function CheckoutPage() {
+  const navigate = useNavigate();
+  const { carrinho, limparCarrinho, subtotal } = useCarrinho();
 
-export function CheckoutPage({ carrinho, onVoltar, onLimparCarrinho }: CheckoutProps) {
   const [clienteNome, setClienteNome] = useState('');
   const [clienteWhatsapp, setClienteWhatsapp] = useState('');
   const [tipoEntrega, setTipoEntrega] = useState<TipoEntrega>('RETIRADA');
@@ -23,7 +21,6 @@ export function CheckoutPage({ carrinho, onVoltar, onLimparCarrinho }: CheckoutP
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState('');
 
-  const subtotal = carrinho.reduce((acc, i) => acc + Number(i.doce.preco) * i.quantidade, 0);
   const taxaEntrega = tipoEntrega === 'DELIVERY' ? 15.0 : 0;
   const valorTotal = subtotal + taxaEntrega;
 
@@ -46,7 +43,7 @@ export function CheckoutPage({ carrinho, onVoltar, onLimparCarrinho }: CheckoutP
       });
 
       setPedidoCriado(response.data);
-      onLimparCarrinho();
+      limparCarrinho();
     } catch (err: any) {
       setErro(err.response?.data?.message || 'Erro ao registrar pedido. Verifique os campos.');
     } finally {
@@ -84,14 +81,14 @@ export function CheckoutPage({ carrinho, onVoltar, onLimparCarrinho }: CheckoutP
           <p><strong>Tipo:</strong> {pedidoCriado.tipoEntrega}</p>
           {pedidoCriado.enderecoEntrega && <p><strong>Endereço:</strong> {pedidoCriado.enderecoEntrega}</p>}
         </div>
-        <button className="btn" onClick={() => window.location.reload()}>Voltar ao Início</button>
+        <button className="btn" onClick={() => navigate('/')}>Voltar ao Início</button>
       </div>
     );
   }
 
   return (
     <div className="container" style={{ maxWidth: '800px' }}>
-      <button className="btn btn-outline" style={{ marginBottom: '20px' }} onClick={onVoltar}>
+      <button className="btn btn-outline" style={{ marginBottom: '20px' }} onClick={() => navigate('/')}>
         <ArrowLeft size={16} /> Voltar ao Cardápio
       </button>
 
@@ -145,6 +142,14 @@ export function CheckoutPage({ carrinho, onVoltar, onLimparCarrinho }: CheckoutP
             <div>
               <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>Observações (opcional)</label>
               <input className="input" value={observacoes} onChange={(e) => setObservacoes(e.target.value)} placeholder="Ex: Escrever parabéns no bolo" />
+            </div>
+
+            {/* Aviso de Privacidade (LGPD) */}
+            <div style={{ background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: '8px', padding: '12px', display: 'flex', gap: '10px', alignItems: 'flex-start', fontSize: '12px', color: '#4b5563' }}>
+              <ShieldCheck size={18} style={{ color: '#059669', flexShrink: 0, marginTop: '2px' }} />
+              <p>
+                <strong>Aviso de Privacidade (LGPD):</strong> Seus dados (nome, WhatsApp e endereço) são coletados exclusivamente para identificar, preparar e entregar sua encomenda, não sendo compartilhados com terceiros.
+              </p>
             </div>
 
             <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
