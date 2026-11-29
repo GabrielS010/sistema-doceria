@@ -1,110 +1,162 @@
-import { PrismaClient, PerfilUsuario, TipoEntrega, StatusPedido } from '@prisma/client';
+import { PrismaClient, PerfilUsuario } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
 async function main() {
-  const senhaAdmin = await bcrypt.hash('admin123', 10);
-  const senhaOperador = await bcrypt.hash('operador123', 10);
-
-  const admin = await prisma.usuario.upsert({
+  // Garante que os usuários de acesso continuem ativos
+  const adminHash = await bcrypt.hash('admin123', 10);
+  await prisma.usuario.upsert({
     where: { email: 'admin@doceria.com' },
     update: {},
     create: {
       nome: 'Administrador Doceria',
       email: 'admin@doceria.com',
-      senhaHash: senhaAdmin,
+      senhaHash: adminHash,
       perfil: PerfilUsuario.ADMIN,
     },
   });
 
+  const operadorHash = await bcrypt.hash('operador123', 10);
   await prisma.usuario.upsert({
-    where: { email: 'operador@doceria.com' },
+    where: { email: 'atendente@doceria.com' },
     update: {},
     create: {
-      nome: 'Operador Atendente',
-      email: 'operador@doceria.com',
-      senhaHash: senhaOperador,
+      nome: 'Atendente Balcão',
+      email: 'atendente@doceria.com',
+      senhaHash: operadorHash,
       perfil: PerfilUsuario.OPERADOR,
     },
   });
 
-  const catBolos = await prisma.categoria.upsert({
-    where: { nome: 'Bolos Caseiros e Recheados' },
-    update: {},
-    create: {
-      nome: 'Bolos Caseiros e Recheados',
-      descricao: 'Bolos artesanais feitos sob encomenda',
-    },
-  });
+  // Limpa os dados fictícios antigos para cadastrar o cardápio real
+  await prisma.itemPedido.deleteMany();
+  await prisma.pedido.deleteMany();
+  await prisma.doce.deleteMany();
+  await prisma.tag.deleteMany();
+  await prisma.categoria.deleteMany();
 
-  const catDocinhos = await prisma.categoria.upsert({
-    where: { nome: 'Docinhos Gourmet' },
-    update: {},
-    create: {
-      nome: 'Docinhos Gourmet',
-      descricao: 'Brigadeiros e doces finos para festas ou caixa',
-    },
-  });
-
-  const tagMaisPedido = await prisma.tag.upsert({
-    where: { nome: 'Mais Pedido' },
-    update: {},
-    create: { nome: 'Mais Pedido', cor: '#E11D48' },
-  });
-
-  const tagSemLactose = await prisma.tag.upsert({
-    where: { nome: 'Sem Lactose' },
-    update: {},
-    create: { nome: 'Sem Lactose', cor: '#059669' },
-  });
-
-  const doce1 = await prisma.doce.create({
+  // Categorias reais
+  const catBolos = await prisma.categoria.create({
     data: {
-      nome: 'Bolo Vulcão de Chocolate Belga',
-      descricao: 'Massa fofinha de cacau 50% com cobertura cremosa de brigadeiro belga (aprox. 1,2kg).',
-      preco: 65.0,
+      nome: 'Bolos Decorados',
+      descricao: 'Bolos artesanais recheados sob encomenda',
+    },
+  });
+
+  const catOvos = await prisma.categoria.create({
+    data: {
+      nome: 'Ovos de Páscoa Artesanais',
+      descricao: 'Ovos de colher com casca de brownie e chocolate nobre',
+    },
+  });
+
+  // Tags reais
+  const tagMaisPedido = await prisma.tag.create({
+    data: { nome: 'Mais Pedido', cor: '#E11D48' },
+  });
+
+  const tagSobEncomenda = await prisma.tag.create({
+    data: { nome: 'Sob Encomenda', cor: '#7C3AED' },
+  });
+
+  const tagEspecial = await prisma.tag.create({
+    data: { nome: 'Casca de Brownie', cor: '#B45309' },
+  });
+
+  // Cadastro dos 7 produtos reais enviados pelo cliente
+  await prisma.doce.create({
+    data: {
+      nome: 'Bolo Red Velvet com Cream Cheese',
+      descricao: 'Massa aveludada Red Velvet com recheio cremoso de chocolate branco com cream cheese e morangos frescos.',
+      preco: 210.0,
       estoque: 10,
-      imagemUrl: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=800',
+      imagemUrl: '/doces/red-velvet.jpg',
+      disponivel: true,
       categoriaId: catBolos.id,
-      tags: { connect: [{ id: tagMaisPedido.id }] },
+      tags: { connect: [{ id: tagMaisPedido.id }, { id: tagSobEncomenda.id }] },
     },
   });
 
-  const doce2 = await prisma.doce.create({
+  await prisma.doce.create({
     data: {
-      nome: 'Caixa 12 Brigadeiros Gourmet',
-      descricao: 'Seleção com brigadeiro tradicional, ninho com nutella e meio amargo.',
-      preco: 36.0,
-      estoque: 25,
-      imagemUrl: 'https://images.unsplash.com/photo-1541783245831-57d6fb0926d3?w=800',
-      categoriaId: catDocinhos.id,
-      tags: { connect: [{ id: tagMaisPedido.id }, { id: tagSemLactose.id }] },
+      nome: 'Bolo de Ninho (2kg)',
+      descricao: 'Bolo artesanal de 2kg com massa fofinha e recheio cremoso de leite Ninho.',
+      preco: 140.0,
+      estoque: 10,
+      imagemUrl: '/doces/bolo-ninho-2kg.jpg',
+      disponivel: true,
+      categoriaId: catBolos.id,
+      tags: { connect: [{ id: tagSobEncomenda.id }] },
     },
   });
 
-  await prisma.pedido.create({
+  await prisma.doce.create({
     data: {
-      codigo: 'DOC-001',
-      clienteNome: 'Cliente Teste',
-      clienteWhatsapp: '62999999999',
-      tipoEntrega: TipoEntrega.RETIRADA,
-      taxaEntrega: 0,
-      valorTotal: 101.0,
-      dataAgendada: new Date(Date.now() + 86400000),
-      observacoes: 'Escrever Parabéns na caixa',
-      status: StatusPedido.PENDENTE,
-      responsavelId: admin.id,
-      itens: {
-        create: [
-          { doceId: doce1.id, quantidade: 1, precoUnitario: 65.0 },
-          { doceId: doce2.id, quantidade: 1, precoUnitario: 36.0 },
-        ],
-      },
+      nome: 'Bolo Dois Amores (2kg)',
+      descricao: 'Bolo artesanal de 2kg combinando recheio de brigadeiro tradicional e brigadeiro branco.',
+      preco: 140.0,
+      estoque: 10,
+      imagemUrl: '/doces/bolo-dois-amores-2kg.jpg',
+      disponivel: true,
+      categoriaId: catBolos.id,
+      tags: { connect: [{ id: tagSobEncomenda.id }] },
     },
   });
 
-  console.log('Seed executado com sucesso!');
+  await prisma.doce.create({
+    data: {
+      nome: 'Ovo de Páscoa Brownie com Rafaello',
+      descricao: 'Casca artesanal de brownie com chocolate, recheio cremoso de coco e bombons Rafaello.',
+      preco: 90.0,
+      estoque: 15,
+      imagemUrl: '/doces/ovo-rafaello.jpg',
+      disponivel: true,
+      categoriaId: catOvos.id,
+      tags: { connect: [{ id: tagMaisPedido.id }, { id: tagEspecial.id }] },
+    },
+  });
+
+  await prisma.doce.create({
+    data: {
+      nome: 'Ovo de Páscoa Brownie com Maracujá',
+      descricao: 'Casca artesanal de brownie com chocolate e recheio de brigadeiro gourmet de maracujá.',
+      preco: 90.0,
+      estoque: 15,
+      imagemUrl: '/doces/ovo-maracuja.jpg',
+      disponivel: true,
+      categoriaId: catOvos.id,
+      tags: { connect: [{ id: tagEspecial.id }] },
+    },
+  });
+
+  await prisma.doce.create({
+    data: {
+      nome: 'Bolo de Ninho com Morango (5kg)',
+      descricao: 'Bolo retangular grande de 5kg ideal para festas, recheado com creme de Ninho e morangos frescos.',
+      preco: 350.0,
+      estoque: 5,
+      imagemUrl: '/doces/bolo-ninho-morango-5kg.jpg',
+      disponivel: true,
+      categoriaId: catBolos.id,
+      tags: { connect: [{ id: tagSobEncomenda.id }] },
+    },
+  });
+
+  await prisma.doce.create({
+    data: {
+      nome: 'Bolo de Ninho com Nutella (2kg)',
+      descricao: 'Bolo artesanal de 2kg personalizado com recheio de creme de Ninho e Nutella pura.',
+      preco: 170.0,
+      estoque: 10,
+      imagemUrl: '/doces/bolo-ninho-nutella-2kg.jpg',
+      disponivel: true,
+      categoriaId: catBolos.id,
+      tags: { connect: [{ id: tagMaisPedido.id }, { id: tagSobEncomenda.id }] },
+    },
+  });
+
+  console.log('Catálogo real da doceria cadastrado com sucesso!');
 }
 
 main()
