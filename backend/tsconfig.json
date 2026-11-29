@@ -18,6 +18,5 @@
     "noFallthroughCasesInSwitch": false,
     "strict": true,
     "strictPropertyInitialization": false,
-    "types": ["jest", "node"]
-  }
+    "types": ["vitest/globals", "node"]  }
 }
