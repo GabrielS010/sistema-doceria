@@ -53,6 +53,12 @@ export function AdminDashboardPage({ usuario, onLogout }: AdminProps) {
     }
   }
 
+  function handleSair() {
+    localStorage.removeItem('doceria_token');
+    localStorage.removeItem('doceria_usuario');
+    onLogout();
+  }
+
   return (
     <div>
       <header style={{ background: '#1f2937', color: 'white', padding: '16px 0' }}>
@@ -71,14 +77,14 @@ export function AdminDashboardPage({ usuario, onLogout }: AdminProps) {
             >
             <RefreshCw size={16} /> Atualizar
             </button>
-            <button className="btn" style={{ background: '#dc2626' }} onClick={onLogout}>
+            <button className="btn" style={{ background: '#dc2626' }} onClick={handleSair}>
               <LogOut size={16} /> Sair
             </button>
           </div>
         </div>
       </header>
 
-      <main className="container">
+      <main className="container" style={{ padding: '24px 16px' }}>
         {/* Cards de Resumo */}
         {resumo && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: '24px' }}>
