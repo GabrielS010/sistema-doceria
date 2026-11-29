@@ -1,20 +1,35 @@
 import { useEffect, useState } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, Link } from 'react-router-dom';
 import { VitrinePage } from './pages/cliente/VitrinePage';
+import { CheckoutPage } from './pages/cliente/CheckoutPage';
 import { LoginPage } from './pages/admin/LoginPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { api } from './services/api';
 
+function VitrineComRodape() {
+  return (
+    <div>
+      <VitrinePage />
+      <footer style={{ textAlign: 'center', padding: '24px', color: '#9ca3af', fontSize: '13px' }}>
+        Doce Encanto Confeitaria •{' '}
+        <Link to="/login" style={{ color: '#be185d', textDecoration: 'underline' }}>
+          Área Restrita (Equipe)
+        </Link>
+      </footer>
+    </div>
+  );
+}
+
 export function App() {
-  const [tela, setTela] = useState<'vitrine' | 'login' | 'admin'>('vitrine');
-  const [usuario, setUsuario] = useState<any>(null);
+  const [usuario, setUsuario] = useState<any>(() => {
+    const salvo = localStorage.getItem('doceria_usuario');
+    return salvo ? JSON.parse(salvo) : null;
+  });
 
   useEffect(() => {
     const tokenSalvo = localStorage.getItem('doceria_token');
-    const usuarioSalvo = localStorage.getItem('doceria_usuario');
-    if (tokenSalvo && usuarioSalvo) {
-      api.defaults.headers.common['Authorization'] = 'Bearer ${tokenSalvo}';
-      setUsuario(JSON.parse(usuarioSalvo));
-      setTela('admin');
+    if (tokenSalvo) {
+      api.defaults.headers.common['Authorization'] = `Bearer ${tokenSalvo}`;
     }
   }, []);
 
@@ -23,38 +38,38 @@ export function App() {
     localStorage.removeItem('doceria_usuario');
     delete api.defaults.headers.common['Authorization'];
     setUsuario(null);
-    setTela('vitrine');
-  }
-
-  if (tela === 'login') {
-    return (
-      <LoginPage
-        onVoltar={() => setTela('vitrine')}
-        onLoginSucesso={(user) => {
-          setUsuario(user);
-          setTela('admin');
-        }}
-      />
-    );
-  }
-
-  if (tela === 'admin' && usuario) {
-    return <AdminDashboardPage usuario={usuario} onLogout={handleLogout} />;
   }
 
   return (
-    <div>
-      <VitrinePage />
-      <footer style={{ textAlign: 'center', padding: '24px', color: '#9ca3af', fontSize: '13px' }}>
-        Doce Encanto Confeitaria •{' '}
-        <button
-          onClick={() => setTela('login')}
-          style={{ background: 'none', border: 'none', color: '#be185d', textDecoration: 'underline', cursor: 'pointer', fontSize: '13px' }}
-        >
-          Área Restrita (Equipe)
-        </button>
-      </footer>
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<VitrineComRodape />} />
+        <Route path="/checkout" element={<CheckoutPage />} />
+        <Route
+          path="/login"
+          element={
+            usuario ? (
+              <Navigate to="/admin" />
+            ) : (
+              <LoginPage
+                onVoltar={() => window.history.back()}
+                onLoginSucesso={(user) => setUsuario(user)}
+              />
+            )
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            usuario ? (
+              <AdminDashboardPage usuario={usuario} onLogout={handleLogout} />
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
