@@ -107,7 +107,7 @@ export function AdminDashboardPage({ usuario, onLogout }: AdminProps) {
                 <DollarSign size={16} /> Faturamento Total
               </div>
               <strong style={{ fontSize: '24px', color: '#059669' }}>
-                R$ {Number(resumo.faturamentoTotal ?? 0).toFixed(2).replace('.', ',')}
+                R$ {Number(resumo.faturamento ?? 0).toFixed(2).replace('.', ',')}
               </strong>
             </div>
           </div>
