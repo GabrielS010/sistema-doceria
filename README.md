@@ -1,62 +1,28 @@
-🍰 Guia de Ajuda ao Usuário — Doce Encanto
+# Doce Encanto — Guia do Cliente
 
-Bem-vindo ao manual oficial do sistema web da Doce Encanto! Este guia foi criado para ajudar você a explorar nosso cardápio, realizar encomendas e acompanhar o andamento dos seus pedidos de forma simples e rápida.
+Bem-vindo ao guia de uso do site da **Doce Encanto**. Aqui você encontra o passo a passo para navegar pelo catálogo, fazer sua encomenda e acompanhar seu pedido.
 
-🛍️ 1. Como Fazer e Acompanhar Encomendas
+## Como fazer uma encomenda
 
-1.1. Explorando o Cardápio e Montando o Carrinho
+1. **Explore o catálogo de doces:** Acesse o site e navegue pelos doces disponíveis para conferir preços, descrições e disponibilidade.
+2. **Adicione itens ao pedido:** Escolha os doces desejados e informe as quantidades.
+3. **Escolha a forma de recebimento:** Selecione entre **Retirada** ou **Delivery** (quando disponível, preencha o endereço de entrega e confira a taxa, se houver).
+4. **Informe seus dados e agendamento:** Preencha seu nome, WhatsApp para contato, data/horário agendado e eventuais observações.
+5. **Finalize e guarde o código:** Confirme o envio do pedido e anote o código gerado (ex.: `DOC-1234`) para acompanhar o andamento.
 
-Acesse a página inicial do site.
+## Perguntas Frequentes (FAQ)
 
-Navegue pelos doces disponíveis no catálogo, conferindo fotos, descrições, preços e disponibilidade em estoque.
+### Como acompanho o status da minha encomenda?
+Guarde o código do pedido (`DOC-XXXX`) exibido na confirmação e utilize a opção de consulta/acompanhamento no site para verificar o status atual (como pendente, confirmado, em preparo, pronto, saiu para entrega ou entregue).
 
-Escolha a quantidade desejada e clique em Adicionar ao Carrinho.
+### Posso alterar ou cancelar um pedido depois de enviar?
+Após o envio, alterações ou cancelamentos dependem do andamento do preparo e do atendimento da doceria. Entre em contato pelo WhatsApp informado no site levando o seu código `DOC-XXXX`.
 
-Abra o carrinho para revisar os itens selecionados, ajustar quantidades ou remover algum produto antes de fechar o pedido.
+### O que significa quando um doce aparece indisponível ou com quantidade limitada?
+Significa que o item atingiu o limite de estoque ou de produção disponível no momento para a data selecionada. Tente reduzir a quantidade ou escolher outro produto do catálogo.
 
-1.2. Finalizando a Encomenda
+### Preciso criar conta ou fazer login para encomendar?
+Não. O fluxo de encomenda do cliente foi pensado para ser rápido e direto, sem necessidade de cadastro prévio.
 
-No resumo do carrinho, clique em Finalizar Pedido.
-
-Preencha seus dados de contato:
-
-Nome completo
-
-WhatsApp (apenas números, com DDD, para contato sobre a encomenda)
-
-Escolha o Tipo de Entrega:
-
-Retirada na Loja: Sem custo adicional de entrega.
-
-Delivery: Informe o endereço completo (rua, número, bairro e complemento) para que a taxa de entrega seja calculada.
-
-Selecione a Data e Horário Agendados para receber ou retirar sua encomenda.
-
-Caso tenha algum pedido especial (ex.: escrita no bolo, restrições ou observações), preencha o campo Observações.
-
-Clique em Confirmar Encomenda.
-
-1.3. Guardando o Código e Acompanhando o Pedido
-
-Assim que o pedido for concluído, o sistema exibirá um código único de acompanhamento no formato DOC-XXXX (exemplo: DOC-4291).
-
-Anote ou salve esse código!
-
-Para consultar o andamento da sua encomenda a qualquer momento:
-
-Acesse a aba Acompanhar Pedido (ou Consultar Encomenda) no menu do site.
-
-Digite o código DOC-XXXX no campo de busca e clique em Buscar.
-
-O sistema mostrará os itens do pedido, o valor total, a data agendada e o status atual do preparo.
-
-❓ 2. Dúvidas Frequentes (FAQ)
-
-Esqueci o código DOC-XXXX do meu pedido, o que faço?
-Entre em contato pelo WhatsApp da doceria informando seu nome e telefone cadastrado para que nossa equipe localize sua encomenda.
-
-Por que não consigo concluir um pedido como Delivery?
-Para entregas em domicílio, o preenchimento do campo Endereço de Entrega é obrigatório. Verifique se o campo não ficou em branco.
-
-Um doce apareceu como indisponível ou sem estoque suficiente:
-O catálogo controla o estoque automaticamente a cada encomenda realizada. Reduza a quantidade solicitada ou escolha outro sabor disponível no momento.
+### O site não carregou ou deu erro na hora de enviar o pedido. O que fazer?
+Atualize a página (`Ctrl + F5` no computador ou recarregue no navegador do celular), confira sua conexão com a internet e tente novamente. Caso o problema continue, tente novamente em alguns minutos ou fale com a equipe pelo WhatsApp.
